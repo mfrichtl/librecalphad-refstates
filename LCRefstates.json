@@ -277,5 +277,30 @@
     0.0
    ]
   }
+ },
+ "C-LIQUID": {
+  "einstein": {
+   "theta": [
+    608,
+    "fix"
+   ]
+  },
+  "offset": {
+   "HM": [
+    88884,
+    "fix"
+   ]
+  },
+  "symbolic": {
+   "expression": "a*T",
+   "temp_bounds": [
+    0,
+    10000
+   ],
+   "a": [
+    0.000837,
+    "fix"
+   ]
+  }
  }
 }

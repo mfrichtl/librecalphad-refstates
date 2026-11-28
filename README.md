@@ -69,6 +69,11 @@ the seed database through librecalphad's native exporter. Do not add full
 Einstein, magnetic, or two-state Gibbs terms to the plugin while leaving the
 same native contributions active.
 
+For LC-steels `C-LIQUID`, the `HM` entry is the unchanged constant from
+He–Selleby (2022), Table 4, not an additional offset fitted against graphite.
+The matching database holds the Einstein `THETA` and two-state `GD` terms;
+the latter is not repeated in the registry.
+
 Fitting flags, bounds, optimizer indices, cached `variable_values`, and fit
 diagnostics are not independent thermodynamic terms. Use named coefficient
 values to construct expressions and retain metadata only for provenance.

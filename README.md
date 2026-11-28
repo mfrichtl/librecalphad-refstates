@@ -74,6 +74,13 @@ He–Selleby (2022), Table 4, not an additional offset fitted against graphite.
 The matching database holds the Einstein `THETA` and two-state `GD` terms;
 the latter is not repeated in the registry.
 
+For LC-steels `C-GAS`, the fixed `monatomic_partition` block and the fitted
+`HM`/`SM` offsets generate `GGASC` through LibreCalphad revision `78c14e0`
+or later. No native C GAS `GD` or `THETA` is needed. The separate Fe GAS
+`GD` remains native; evaluating both endmembers together requires the
+pycalphad missing-`GD` fix documented in the
+[LC-steels carbon assessment](https://github.com/mfrichtl/librecalphad-databases/tree/main/librecalphad_databases/LC-steels_validation/C).
+
 Fitting flags, bounds, optimizer indices, cached `variable_values`, and fit
 diagnostics are not independent thermodynamic terms. Use named coefficient
 values to construct expressions and retain metadata only for provenance.

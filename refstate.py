@@ -5,8 +5,10 @@ The refdata module contains pure-element reference state data.
 from collections import OrderedDict
 import json
 import importlib.resources as impresources
+import math
 from libreCalphad.models.energy import create_espei_custom_refstate_stable
 import os
+from pycalphad.io.tdb import _sympify_string
 from pycalphad import variables as v
 import symengine as se
 
@@ -73,6 +75,42 @@ def _shorten_sympy_floats(sympy_expression, precision=6):
         )
 
 
+def _build_reference(key, model):
+    if "gibbs_intervals" not in model:
+        return create_espei_custom_refstate_stable(model)
+
+    # These branches already contain the complete occupied endmember Gibbs energy.
+    intervals = model["gibbs_intervals"]
+    if set(model) != {"gibbs_intervals"} or not isinstance(intervals, list) or not intervals:
+        raise ValueError(f"{key}: gibbs_intervals must be a nonempty, standalone block")
+
+    branches = []
+    previous_upper = None
+    for row in intervals:
+        if not isinstance(row, dict) or set(row) != {"lower", "upper", "expression"}:
+            raise ValueError(f"{key}: each Gibbs interval needs lower, upper, and expression")
+        lower, upper, text = row["lower"], row["upper"], row["expression"]
+        if (any(type(bound) not in (int, float) or not math.isfinite(bound)
+                for bound in (lower, upper))
+                or not 0 <= lower < upper
+                or (previous_upper is not None and lower != previous_upper)):
+            raise ValueError(f"{key}: Gibbs intervals must be finite, increasing, and contiguous")
+        if not isinstance(text, str) or not text.strip():
+            raise ValueError(f"{key}: Gibbs interval expression must be nonempty text")
+        # Use the same expression parser as the thermodynamic XML reader.
+        try:
+            expression = _sympify_string(f"({text})+0").xreplace({se.Symbol("T"): v.T})
+        except (RuntimeError, SyntaxError, ValueError) as exc:
+            raise ValueError(f"{key}: could not parse a finite Gibbs branch") from exc
+        if (expression.free_symbols - {v.T}
+                or expression.atoms(se.Piecewise, se.FunctionSymbol, type(se.oo),
+                                    type(-se.oo), type(se.zoo), type(se.nan))):
+            raise ValueError(f"{key}: expected an explicit finite Gibbs branch in T only")
+        branches.append((expression, se.And(lower <= v.T, v.T < upper)))
+        previous_upper = upper
+    return se.Piecewise(*branches, (0, True))
+
+
 # Just hard code it in for now
 _LCRefState_json = impresources.files("refstate") / "LCRefstates.json"
 if os.path.exists(_LCRefState_json):
@@ -92,7 +130,7 @@ LCRefStateSER = OrderedDict([])
 for key, value in list(refstate_dict.items()):
     if len(key.split("-")) == 1:
         # Should go into the stable dictionary
-        LCRefStateStable[key] = create_espei_custom_refstate_stable(value)
+        LCRefStateStable[key] = _build_reference(key, value)
     elif len(key.split("-")) == 2:
         # Lattice stability key
         element = key.split("-")[0]
@@ -104,6 +142,6 @@ for key, value in list(refstate_dict.items()):
                     (0, True),
                 )
         else:
-            LCRefState[(element, phase)] = create_espei_custom_refstate_stable(value)
+            LCRefState[(element, phase)] = _build_reference(key, value)
 for key, value in list(ser_dict.items()):
     LCRefStateSER[key] = value

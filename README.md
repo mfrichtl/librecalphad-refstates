@@ -38,8 +38,8 @@ editing assessment data.
 | `setup.py` | Registers the ESPEI plugin entry point. |
 
 `refstate.py` calls
-`libreCalphad.models.energy.create_espei_custom_refstate_stable` for both stable
-and phase-specific model dictionaries. It creates:
+`libreCalphad.models.energy.create_espei_custom_refstate_stable` for the usual
+stable and phase-specific model dictionaries. It creates:
 
 - `LCRefStateStable[element]`: the stable-element Gibbs reference expression.
 - `LCRefState[(element, phase)]`: the phase's unary reference expression.
@@ -69,6 +69,24 @@ the seed database through librecalphad's native exporter. Do not add full
 Einstein, magnetic, or two-state Gibbs terms to the plugin while leaving the
 same native contributions active.
 
+### Complete occupied Gibbs functions
+
+The installed vacancy-enabled Fe solids use a standalone `gibbs_intervals`
+block under `FE` and `FE-FCC_A1`. Each row has `lower` and `upper` in kelvin
+and an `expression` in J/mol Fe, using the same temperature-only expression
+syntax as an LC-steels XML interval. The finite intervals must be increasing
+and adjacent. They include the lower endpoint and exclude the upper endpoint;
+the raw reference expression returns zero outside its intervals.
+
+These expressions already contain Einstein, magnetic, melt-region, and (for
+FCC) two-state Gibbs contributions. Keep `FE-BCC_A2: "GHSERFE"` and generate
+with a seed that has the approved vacancy constituents and parameters but no
+active native solid Fe terms already included in the expressions. The
+empty-lattice and Fe–vacancy interaction parameters belong in that seed;
+the plugin supplies only the occupied reference.
+
+### Liquid and gas reference states
+
 For LC-steels `C-LIQUID`, the `HM` entry is the unchanged constant from
 He–Selleby (2022), Table 4, not an additional offset fitted against graphite.
 The matching database holds the Einstein `THETA` and two-state `GD` terms;
@@ -77,8 +95,9 @@ the latter is not repeated in the registry.
 For LC-steels, the `C-GAS` and `FE-GAS` entries both use a fixed
 `monatomic_partition` and calibrated `HM`/`SM` offsets. They generate
 `GGASC` and `GGASFE` through LibreCalphad revision `78c14e0` or later.
-The Fe entry uses 846 Nave Fe I levels at 843 distinct energies;
-the Fe liquid and JANAF boiling anchors set only its affine offsets.
+The Fe entry uses 846 Nave Fe I levels at 843 distinct energies. The
+vacancy-enabled Gibbs installation applies the same affine shift to Fe liquid
+and gas, preserving the JANAF boiling anchors.
 The installed GAS phase needs no native `GD` or `THETA` for either
 endmember. See the
 [LC-steels Fe assessment](https://github.com/mfrichtl/librecalphad-databases/tree/main/librecalphad_databases/LC-steels_validation/FE)

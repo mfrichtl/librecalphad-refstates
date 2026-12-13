@@ -103,6 +103,19 @@ endmember. See the
 [LC-steels Fe assessment](https://github.com/mfrichtl/librecalphad-databases/tree/main/librecalphad_databases/LC-steels_validation/FE)
 for the reference convention and installation checks.
 
+For Al, the bare `AL` entry supplies the occupied FCC Gibbs intervals
+and `AL-FCC_A1` aliases `GHSERAL`. `AL-LIQUID` supplies the electronic
+and affine terms for CEF generation; generate with native `THETA=ln(254)`
+and `GD=13398-8.3145*T-0.16597*T*ln(T)`. When using the installed
+LC-steels SUBG liquid, its `MQMG` already contains the complete pure-Al
+energy, including these two native contributions. `AL-GAS` uses the
+114 neutral Al I levels (combining degeneracies at coincident energies),
+the 1-bar monatomic normalization, and the CODATA atomization anchor.
+The Al SER enthalpy is the FCC 0-to-298.15 K increment; the Gibbs
+expression itself sets FCC enthalpy to zero at 298.15 K. See the
+[Al installation review](https://github.com/mfrichtl/librecalphad-databases/tree/main/librecalphad_databases/LC-steels_validation/AL#installed-aluminum)
+for equations, source provenance, and the replay command.
+
 Fitting flags, bounds, optimizer indices, cached `variable_values`, and fit
 diagnostics are not independent thermodynamic terms. Use named coefficient
 values to construct expressions and retain metadata only for provenance.
